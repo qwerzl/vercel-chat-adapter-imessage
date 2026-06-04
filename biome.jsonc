@@ -10,7 +10,7 @@
     }
   },
   "files": {
-    "includes": ["!dist", "!coverage", "!pnpm-lock.yaml"]
+    "includes": ["!dist", "!coverage", "!pnpm-lock.yaml", "!scripts"]
   },
   "overrides": [
     {

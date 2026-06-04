@@ -178,8 +178,9 @@ export class iMessageAdapter implements Adapter {
       );
     }
 
-    // Read the raw body BEFORE parsing: the signature covers the exact bytes.
-    const rawBody = await request.text();
+    // Read the raw bytes BEFORE parsing: the signature covers the exact bytes
+    // on the wire, so decoding to a string first would corrupt the digest.
+    const rawBody = Buffer.from(await request.arrayBuffer());
     const verdict = verifySpectrumSignature({
       secret: this.webhookSecret,
       signature: request.headers.get(SPECTRUM_SIGNATURE_HEADER),
@@ -201,7 +202,7 @@ export class iMessageAdapter implements Adapter {
 
     let payload: SpectrumWebhookPayload;
     try {
-      payload = JSON.parse(rawBody) as SpectrumWebhookPayload;
+      payload = JSON.parse(rawBody.toString("utf8")) as SpectrumWebhookPayload;
     } catch {
       return new Response("Invalid JSON body", { status: 400 });
     }

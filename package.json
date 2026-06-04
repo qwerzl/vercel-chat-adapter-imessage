@@ -18,6 +18,8 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
+    "echo": "pnpm build && node scripts/echo.mjs",
+    "webhook:echo": "pnpm build && node scripts/echo-webhook.mjs",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

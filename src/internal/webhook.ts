@@ -57,7 +57,7 @@ export type SignatureVerification =
  */
 export function verifySpectrumSignature(opts: {
   now?: number;
-  rawBody: string;
+  rawBody: Buffer | string;
   secret: string;
   signature: string | null;
   timestamp: string | null;
@@ -73,9 +73,13 @@ export function verifySpectrumSignature(opts: {
     return { ok: false, status: 400, reason: "stale or invalid timestamp" };
   }
 
-  const expected = `v0=${createHmac("sha256", secret)
-    .update(`v0:${timestamp}:${rawBody}`)
-    .digest("hex")}`;
+  // HMAC over the EXACT bytes — `v0:{timestamp}:` followed by the raw body
+  // bytes. Hashing a decoded string (`request.text()`) corrupts any non-UTF-8
+  // body, so feed the body buffer straight into the HMAC.
+  const hmac = createHmac("sha256", secret);
+  hmac.update(`v0:${timestamp}:`);
+  hmac.update(rawBody);
+  const expected = `v0=${hmac.digest("hex")}`;
 
   // Constant-time compare; lengths must match first or timingSafeEqual throws.
   const a = Buffer.from(expected);
